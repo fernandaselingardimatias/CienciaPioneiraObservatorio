@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observatório Ciência Pioneira</title>
+<meta name="description" content="Mapa dos pesquisadores apoiados pelo Ciência Pioneira, por estado, instituição e área. Iniciativa independente do NeuroLab (UFAL), com dados públicos do site cienciapioneira.org.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  /* Cores e fontes do site cienciapioneira.org (lidas em 06/12/2026):
+     azul-escuro #00176c e azul-claro #b5dffb (selo de pesquisador), verde #0b4d1b e #bff9ce (selo de bolsista),
+     destaque #479CD4, títulos em Baloo 2 e texto em Open Sans. */
+  :root {
+    --azul: #00176c;
+    --azul-medio: #479cd4;
+    --azul-claro: #b5dffb;
+    --verde: #0b4d1b;
+    --verde-claro: #bff9ce;
+    --fundo: #f5f7fb;
+    --cartao: #ffffff;
+    --texto: #252525;
+    --texto-suave: #54595f;
+    --borda: #d9e2ef;
+    --cinza-claro: #eef2f7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Open Sans", system-ui, sans-serif;
+    background: var(--fundo); color: var(--texto);
+    font-size: 16px; line-height: 1.5;
+  }
+  a { color: var(--azul); }
+  h1, h2, h3 { font-family: "Baloo 2", sans-serif; }
+  header { background: var(--azul); color: #fff; padding: 22px 16px 24px; }
+  .topo { max-width: 1240px; margin: 0 auto; }
+  .topo h1 { font-weight: 700; font-size: 2rem; line-height: 1.1; margin: 0 0 6px; }
+  .topo p { margin: 0; color: var(--azul-claro); max-width: 720px; }
+  .numeros { max-width: 1240px; margin: 18px auto 0; display: flex; gap: 10px; flex-wrap: wrap; }
+  .numero {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(181,223,251,.4);
+    border-radius: 12px; padding: 8px 14px; min-width: 120px;
+  }
+  .numero b { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.6rem; line-height: 1.1; display: block; }
+  .numero span { color: var(--azul-claro); font-size: .85rem; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
+  .controles { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .controles input {
+    flex: 1 1 260px; padding: 10px 12px; font: inherit;
+    border: 1px solid var(--borda); border-radius: 10px; background: #fff;
+  }
+  .controles input:focus { outline: 2px solid var(--azul-medio); outline-offset: 1px; }
+  .dica { color: var(--texto-suave); font-size: .9rem; }
+  .filtros { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
+  .filtros fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filtros legend { float: left; margin-right: 6px; font-weight: 700; color: var(--azul); font-size: .9rem; }
+  .filtro {
+    font: inherit; font-size: .88rem; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--borda); background: #fff; color: var(--texto);
+  }
+  .filtro[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .filtro:focus-visible, .camada input:focus-visible { outline: 2px solid var(--azul-medio); outline-offset: 2px; }
+  .camada { font-size: .88rem; display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+  .camada input { accent-color: var(--azul); }
+  .grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+  #mapa { height: 620px; border-radius: 14px; border: 1px solid var(--borda); background: var(--cinza-claro); }
+  .leaflet-container { font-family: inherit; }
+  .painel {
+    background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px;
+    padding: 16px; height: 620px; overflow-y: auto;
+  }
+  .painel h2 { font-weight: 700; font-size: 1.35rem; color: var(--azul); margin: 0 0 2px; line-height: 1.2; }
+  .painel .sub { color: var(--texto-suave); margin: 0 0 14px; font-size: .92rem; }
+  .ranking { list-style: none; padding: 0; margin: 0; }
+  .ranking li { margin: 0 0 6px; }
+  .ranking button {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid var(--borda); border-radius: 10px; background: #fff;
+    font: inherit; cursor: pointer; text-align: left;
+  }
+  .ranking button:hover { border-color: var(--azul-medio); background: #f4f9fe; }
+  .barra { flex: 1; height: 6px; background: var(--cinza-claro); border-radius: 4px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--azul-medio); }
+  .inst { margin: 16px 0 8px; font-weight: 700; color: var(--azul); font-size: .95rem; }
+  .inst small { font-weight: 400; color: var(--texto-suave); }
+  .pessoa {
+    border: 1px solid var(--borda); border-left: 4px solid var(--azul-medio);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .pessoa.bolsista { border-left-color: #3aa35a; }
+  .pessoa .nome { font-weight: 700; }
+  .pessoa .nome a { color: var(--texto); text-decoration: none; }
+  .pessoa .nome a:hover { text-decoration: underline; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .tag { font-size: .76rem; padding: 1px 9px; border-radius: 999px; background: var(--cinza-claro); color: var(--texto-suave); }
+  .tag.tipo { background: var(--azul-claro); color: var(--azul); font-weight: 600; }
+  .tag.tipo.bolsista { background: var(--verde-claro); color: var(--verde); }
+  .links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-size: .8rem; padding: 2px 9px; border-radius: 999px; text-decoration: none;
+    background: #fff; color: var(--azul); border: 1px solid var(--azul-claro);
+  }
+  .chip:hover { background: #f4f9fe; }
+  .nota { font-size: .8rem; color: var(--texto-suave); font-style: italic; margin-top: 4px; }
+  .voltar { background: none; border: 0; color: var(--azul); font: inherit; cursor: pointer; padding: 0; margin-bottom: 10px; }
+  .vazio-filtro { color: var(--texto-suave); padding: 8px 0; }
+  section.bloco { margin-top: 32px; }
+  section.bloco h2 { font-weight: 700; color: var(--azul); font-size: 1.5rem; margin: 0 0 10px; }
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .cartoes .pessoa { background: #fff; margin: 0; }
+  .notas { font-size: .92rem; color: var(--texto-suave); max-width: 860px; }
+  .notas li { margin-bottom: 6px; }
+  footer { background: var(--azul); color: var(--azul-claro); text-align: center; padding: 18px 16px; font-size: .85rem; }
+  footer a { color: #fff; }
+  .legenda { background: #fff; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borda); font-size: .8rem; line-height: 1.5; }
+  .legenda i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: middle; }
+  .erro-mapa { padding: 24px; color: var(--texto-suave); }
+  @media (max-width: 860px) {
+    .grade { grid-template-columns: 1fr; }
+    #mapa { height: 420px; }
+    .painel { height: auto; max-height: 560px; }
+    .topo h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <h1>Observatório Ciência Pioneira</h1>
+    <p>Onde estão os pesquisadores e bolsistas apoiados pelo Ciência Pioneira, por estado, instituição e área de pesquisa.</p>
+  </div>
+  <div class="numeros" id="numeros"></div>
+</header>
+
+<main>
+  <div class="controles">
+    <input id="busca" type="search" placeholder="Buscar pesquisador, instituição, cidade ou área" aria-label="Buscar pesquisador, instituição, cidade ou área">
+    <span class="dica">Clique num estado ou num ponto do mapa.</span>
+  </div>
+  <div class="filtros">
+    <fieldset id="filtros">
+      <legend>Mostrar</legend>
+      <button class="filtro" data-f="todos" aria-pressed="true">Todos</button>
+      <button class="filtro" data-f="bio" aria-pressed="false">Biologia Celular e Molecular</button>
+      <button class="filtro" data-f="fis" aria-pressed="false">Física e Matemática da Biologia</button>
+      <button class="filtro" data-f="neuro" aria-pressed="false">Neurociência e Cognição</button>
+      <button class="filtro" data-f="bolsistas" aria-pressed="false">Só bolsistas</button>
+    </fieldset>
+    <fieldset>
+      <legend>Camadas</legend>
+      <label class="camada"><input type="checkbox" id="cam-estados" checked> Estados</label>
+      <label class="camada"><input type="checkbox" id="cam-pontos" checked> Instituições</label>
+    </fieldset>
+  </div>
+  <div class="grade">
+    <div id="mapa" role="region" aria-label="Mapa do Brasil com os pesquisadores por estado"></div>
+    <aside class="painel" id="painel" aria-live="polite"></aside>
+  </div>
+
+  <section class="bloco">
+    <h2>No exterior</h2>
+    <div class="cartoes" id="exterior"></div>
+  </section>
+
+  <section class="bloco">
+    <h2>Instituição a levantar</h2>
+    <p class="notas">O perfil no site não diz onde a pessoa está hoje. Elas aparecem aqui até a instituição ser confirmada.</p>
+    <div class="cartoes" id="levantar"></div>
+  </section>
+
+  <section class="bloco">
+    <h2>Como ler o mapa</h2>
+    <ul class="notas">
+      <li>A cor do estado mostra quantas pessoas apoiadas estão nele. Cada ponto é uma instituição numa cidade, e o tamanho cresce com o número de pessoas.</li>
+      <li>Nomes, áreas, tipo de apoio e links vêm da página <a href="https://cienciapioneira.org/en/supported-researchers/">Who We Support</a> do site do Ciência Pioneira, lida em 06/12/2026. A instituição atual foi tirada da bio de cada perfil.</li>
+      <li>Quem a bio liga ao IDOR sem dizer a unidade aparece na sede, no Rio de Janeiro, com a nota "cidade inferida". Quem tem vínculo com mais de uma instituição aparece na que a bio cita como atual.</li>
+      <li>Os pontos ficam no centro da cidade da instituição, não no endereço do campus.</li>
+      <li>A malha dos estados vem da API de malhas do IBGE.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  Iniciativa independente do <b>NeuroLab</b> (Instituto de Física, UFAL), com dados públicos de
+  <a href="https://cienciapioneira.org">cienciapioneira.org</a>. Não é uma página oficial do Ciência Pioneira nem do IDOR.
+  · versão de <span id="versao"></span>
+</footer>
+
+<script src="dados.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  const D = window.DADOS;
+  const TODOS = D.pesquisadores;
+  const UF_NOME = {
+    AC:"Acre", AL:"Alagoas", AP:"Amapá", AM:"Amazonas", BA:"Bahia", CE:"Ceará", DF:"Distrito Federal",
+    ES:"Espírito Santo", GO:"Goiás", MA:"Maranhão", MT:"Mato Grosso", MS:"Mato Grosso do Sul",
+    MG:"Minas Gerais", PA:"Pará", PB:"Paraíba", PR:"Paraná", PE:"Pernambuco", PI:"Piauí",
+    RJ:"Rio de Janeiro", RN:"Rio Grande do Norte", RS:"Rio Grande do Sul", RO:"Rondônia", RR:"Roraima",
+    SC:"Santa Catarina", SP:"São Paulo", SE:"Sergipe", TO:"Tocantins"
+  };
+  const COD_UF = {11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",
+    24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",
+    43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
+  const temArea = a => p => p.areas.includes(a);
+  const FILTROS = {
+    todos: { rotulo: "pessoas apoiadas no Brasil", f: () => true },
+    bio: { rotulo: "em Biologia Celular e Molecular", f: temArea("Biologia Celular e Molecular") },
+    fis: { rotulo: "em Física e Matemática da Biologia", f: temArea("Física e Matemática da Biologia") },
+    neuro: { rotulo: "em Neurociência e Cognição", f: temArea("Neurociência e Cognição") },
+    bolsistas: { rotulo: "bolsistas", f: p => p.tipo === "Bolsista" },
+  };
+  let filtro = "todos";
+  let ufAberta = null;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+  const ativos = () => TODOS.filter(FILTROS[filtro].f);
+  const agruparUF = lista => { const o = {}; lista.forEach(p => (o[p.uf] = o[p.uf] || []).push(p)); return o; };
+
+  document.getElementById("versao").textContent =
+    new Date(D.gerado_em + "T12:00:00").toLocaleDateString("pt-BR");
+
+  function numeros() {
+    const lista = ativos();
+    const paises = new Set(D.exterior.map(e => e.pais));
+    document.getElementById("numeros").innerHTML = [
+      [lista.length, FILTROS[filtro].rotulo],
+      [new Set(lista.map(p => p.instituicao)).size, "instituições"],
+      [Object.keys(agruparUF(lista)).length, "estados"],
+      [D.exterior.length, "no exterior, em " + plural(paises.size, "país", "países")],
+      [TODOS.length + D.exterior.length + D.a_levantar.length, "perfis no site"],
+    ].map(([n, t]) => `<div class="numero"><b>${n}</b><span>${t}</span></div>`).join("");
+  }
+
+  function cartao(p, extra) {
+    const bols = p.tipo === "Bolsista" ? " bolsista" : "";
+    const links = [`<a class="chip" href="${esc(p.perfil)}" target="_blank" rel="noopener">Perfil</a>`];
+    if (p.lattes) links.push(`<a class="chip" href="${esc(p.lattes)}" target="_blank" rel="noopener">Lattes</a>`);
+    if (p.orcid) links.push(`<a class="chip" href="${esc(p.orcid)}" target="_blank" rel="noopener">ORCID</a>`);
+    if (p.scholar) links.push(`<a class="chip" href="${esc(p.scholar)}" target="_blank" rel="noopener">Scholar</a>`);
+    return `<div class="pessoa${bols}">
+      <div class="nome"><a href="${esc(p.perfil)}" target="_blank" rel="noopener">${esc(p.nome)}</a></div>
+      ${extra || ""}
+      <div class="tags"><span class="tag tipo${bols}">${esc(p.tipo)}</span>${p.areas.map(a => `<span class="tag">${esc(a)}</span>`).join("")}</div>
+      <div class="links">${links.join("")}</div>
+      ${p.origem === "inferido" ? `<div class="nota">Cidade inferida: a bio cita o IDOR sem dizer a unidade.</div>` : ""}
+    </div>`;
+  }
+
+  function listaAgrupada(lista) {
+    const grupos = {};
+    lista.forEach(p => { const k = p.instituicao + " · " + p.cidade; (grupos[k] = grupos[k] || []).push(p); });
+    return Object.keys(grupos).sort((a, b) => grupos[b].length - grupos[a].length || a.localeCompare(b)).map(k =>
+      `<div class="inst">${esc(k.split(" · ")[0])} <small>${esc(k.split(" · ")[1])} · ${grupos[k].length}</small></div>` +
+      grupos[k].map(p => cartao(p)).join("")).join("");
+  }
+
+  const painel = document.getElementById("painel");
+  const avisoFiltro = () => filtro === "todos" ? "" : `<p class="sub">Filtro: <b>${FILTROS[filtro].rotulo}</b>.</p>`;
+
+  function painelInicial() {
+    ufAberta = null;
+    const porUF = agruparUF(ativos());
+    const ufs = Object.keys(porUF).sort((a, b) => porUF[b].length - porUF[a].length || a.localeCompare(b));
+    const max = Math.max(1, ...ufs.map(u => porUF[u].length));
+    painel.innerHTML = `<h2>Pessoas por estado</h2>${avisoFiltro()}
+      <p class="sub">Escolha um estado para ver instituições e pesquisadores.</p>
+      ${ufs.length ? `<ul class="ranking">${ufs.map(uf => `<li><button data-uf="${uf}">
+        <span>${UF_NOME[uf]}</span><span class="barra"><i style="width:${100 * porUF[uf].length / max}%"></i></span>
+        <b>${porUF[uf].length}</b></button></li>`).join("")}</ul>`
+        : `<p class="vazio-filtro">Ninguém com esse filtro.</p>`}`;
+    painel.querySelectorAll("button[data-uf]").forEach(b => b.onclick = () => mostrarUF(b.dataset.uf));
+    destacar(null);
+  }
+
+  function mostrarUF(uf) {
+    ufAberta = uf;
+    const lista = agruparUF(ativos())[uf] || [];
+    const nInst = new Set(lista.map(p => p.instituicao)).size;
+    painel.innerHTML = `<button class="voltar">← Todos os estados</button>
+      <h2>${UF_NOME[uf]}</h2>${avisoFiltro()}
+      <p class="sub">${plural(lista.length, "pessoa", "pessoas")} em ${plural(nInst, "instituição", "instituições")}</p>
+      ${lista.length ? listaAgrupada(lista) : `<p class="vazio-filtro">Ninguém neste estado com esse filtro.</p>`}`;
+    painel.querySelector(".voltar").onclick = painelInicial;
+    painel.scrollTop = 0;
+    destacar(uf);
+  }
+
+  function mostrarPonto(lista) {
+    ufAberta = null;
+    painel.innerHTML = `<button class="voltar">← Todos os estados</button>
+      <h2>${esc(lista[0].instituicao)}</h2>${avisoFiltro()}
+      <p class="sub">${esc(lista[0].cidade)}, ${UF_NOME[lista[0].uf]} · ${plural(lista.length, "pessoa", "pessoas")}</p>
+      ${lista.map(p => cartao(p)).join("")}`;
+    painel.querySelector(".voltar").onclick = painelInicial;
+    painel.scrollTop = 0;
+    destacar(lista[0].uf);
+  }
+
+  const busca = document.getElementById("busca");
+  const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function buscar() {
+    const q = norm(busca.value.trim());
+    if (!q) { painelInicial(); return; }
+    const achados = ativos().filter(p => norm([p.nome, p.instituicao, p.cidade, UF_NOME[p.uf], p.tipo, ...p.areas].join(" ")).includes(q));
+    painel.innerHTML = `<h2>Busca</h2>${avisoFiltro()}<p class="sub">${plural(achados.length, "resultado", "resultados")} no Brasil</p>
+      ${achados.length ? listaAgrupada(achados) : "<p>Nada encontrado no mapa. Veja também as seções abaixo dele.</p>"}`;
+  }
+  busca.addEventListener("input", buscar);
+
+  document.getElementById("exterior").innerHTML = D.exterior
+    .slice().sort((a, b) => a.pais.localeCompare(b.pais) || a.nome.localeCompare(b.nome))
+    .map(p => cartao(p, `<div class="nota" style="font-style:normal">${esc(p.instituicao)} · ${esc(p.pais)}</div>`)).join("");
+  document.getElementById("levantar").innerHTML = D.a_levantar.map(p => cartao(p)).join("");
+
+  // Mapa
+  const cores = ["#eef2f7", "#d6ecfc", "#b5dffb", "#479cd4", "#00176c"];
+  const corPara = n => !n ? "#ffffff" : n === 1 ? cores[1] : n <= 3 ? cores[2] : n <= 9 ? cores[3] : cores[4];
+  const mapa = L.map("mapa", { zoomSnap: 0.25, scrollWheelZoom: false });
+  mapa.attributionControl.setPrefix(false).addAttribution("Malha: IBGE");
+  let camadaUF = null;
+  const camadaPontos = L.layerGroup();
+  const camEstados = document.getElementById("cam-estados");
+  const camPontos = document.getElementById("cam-pontos");
+
+  function estiloUF(f) {
+    const n = (agruparUF(ativos())[f.properties.uf] || []).length;
+    const sel = f.properties.uf === ufAberta;
+    if (!camEstados.checked) return { fillColor: "#ffffff", fillOpacity: 1, color: "#cdd6e3", weight: sel ? 3 : 1 };
+    return { fillColor: corPara(n), fillOpacity: 1, weight: sel ? 3 : 1, color: sel ? "#000000" : (n ? "#ffffff" : "#cdd6e3") };
+  }
+  function destacar(uf) {
+    if (!camadaUF) return;
+    camadaUF.eachLayer(l => {
+      const sel = l.feature.properties.uf === uf;
+      l.setStyle(Object.assign(estiloUF(l.feature), { weight: sel ? 3 : 1 }, sel ? { color: "#000000" } : {}));
+    });
+  }
+
+  function desenharPontos() {
+    camadaPontos.clearLayers();
+    const pontos = {};
+    ativos().forEach(p => { const k = p.instituicao + "|" + p.cidade; (pontos[k] = pontos[k] || []).push(p); });
+    // instituições na mesma cidade: espalha um pouco para não se sobreporem
+    const porCidade = {};
+    Object.values(pontos).forEach(l => (porCidade[l[0].cidade] = porCidade[l[0].cidade] || []).push(l));
+    Object.values(porCidade).forEach(grupo => grupo.forEach((lista, i) => {
+      const p = lista[0];
+      const ang = (2 * Math.PI * i) / grupo.length, r = grupo.length > 1 ? 0.22 : 0;
+      L.circleMarker([p.lat + r * Math.sin(ang), p.lon + r * Math.cos(ang)], {
+        radius: 5 + 2.4 * Math.sqrt(lista.length), color: "#00176c", weight: 2, fillColor: "#ffffff", fillOpacity: 0.95
+      }).bindTooltip(`${p.instituicao} (${p.cidade}): ${lista.length}`)
+        .on("click", e => { L.DomEvent.stopPropagation(e); mostrarPonto(lista); })
+        .addTo(camadaPontos);
+    }));
+    if (camPontos.checked) camadaPontos.addTo(mapa); else mapa.removeLayer(camadaPontos);
+  }
+
+  function atualizarTudo() {
+    numeros();
+    if (camadaUF) {
+      camadaUF.eachLayer(l => {
+        l.setStyle(estiloUF(l.feature));
+        const n = (agruparUF(ativos())[l.feature.properties.uf] || []).length;
+        l.setTooltipContent(`${UF_NOME[l.feature.properties.uf]}: ${plural(n, "pessoa", "pessoas")}`);
+      });
+      desenharPontos();
+    }
+    if (busca.value.trim()) buscar(); else if (ufAberta) mostrarUF(ufAberta); else painelInicial();
+  }
+
+  document.querySelectorAll("#filtros .filtro").forEach(b => b.onclick = () => {
+    filtro = b.dataset.f;
+    document.querySelectorAll("#filtros .filtro").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    atualizarTudo();
+  });
+  camEstados.onchange = () => { if (camadaUF) camadaUF.eachLayer(l => l.setStyle(estiloUF(l.feature))); };
+  camPontos.onchange = desenharPontos;
+
+  numeros();
+  painelInicial();
+
+  fetch("https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=UF")
+    .then(r => r.json())
+    .then(geo => {
+      geo.features.forEach(f => { f.properties.uf = COD_UF[Number(f.properties.codarea)]; });
+      camadaUF = L.geoJSON(geo, {
+        style: estiloUF,
+        onEachFeature: (f, layer) => {
+          const n = (agruparUF(ativos())[f.properties.uf] || []).length;
+          layer.bindTooltip(`${UF_NOME[f.properties.uf]}: ${plural(n, "pessoa", "pessoas")}`, { sticky: true });
+          layer.on("click", () => mostrarUF(f.properties.uf));
+        }
+      }).addTo(mapa);
+      mapa.fitBounds(camadaUF.getBounds(), { padding: [10, 10] });
+      desenharPontos();
+      const legenda = L.control({ position: "bottomleft" });
+      legenda.onAdd = () => {
+        const div = L.DomUtil.create("div", "legenda");
+        div.innerHTML = "<b>Pessoas</b><br>" +
+          [["1", cores[1]], ["2 a 3", cores[2]], ["4 a 9", cores[3]], ["10 ou mais", cores[4]]]
+            .map(([t, c]) => `<i style="background:${c}"></i>${t}`).join("<br>") +
+          `<br><i style="background:#fff;border:2px solid #00176c;border-radius:50%;width:10px"></i>instituição`;
+        return div;
+      };
+      legenda.addTo(mapa);
+    })
+    .catch(() => {
+      document.getElementById("mapa").innerHTML =
+        '<p class="erro-mapa">Não foi possível carregar a malha dos estados do IBGE. A lista ao lado continua funcionando.</p>';
+    });
+})();
+</script>
+<!-- Contador de visitas (GoatCounter): entra aqui quando a conta for criada. -->
+</body>
+</html>
