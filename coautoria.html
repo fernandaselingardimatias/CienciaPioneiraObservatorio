@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Rede de coautoria · Ciência Pioneira</title>
+<meta name="description" content="Rede de coautoria entre os pesquisadores e bolsistas apoiados pelo Ciência Pioneira, calculada a partir dos currículos Lattes. Iniciativa independente do NeuroLab (UFAL).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Mesmas cores e fontes do mapa (index.html), lidas do site cienciapioneira.org em 06/12/2026. */
+  :root {
+    --azul: #00176c;
+    --azul-medio: #479cd4;
+    --azul-claro: #b5dffb;
+    --verde: #0b4d1b;
+    --verde-claro: #bff9ce;
+    --verde-medio: #3aa35a;
+    --fundo: #f5f7fb;
+    --cartao: #ffffff;
+    --texto: #252525;
+    --texto-suave: #54595f;
+    --borda: #d9e2ef;
+    --cinza-claro: #eef2f7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Open Sans", system-ui, sans-serif; background: var(--fundo); color: var(--texto); font-size: 16px; line-height: 1.5; }
+  a { color: var(--azul); }
+  h1, h2, h3 { font-family: "Baloo 2", sans-serif; }
+  header { background: var(--azul); color: #fff; padding: 22px 16px 24px; }
+  .topo { max-width: 1240px; margin: 0 auto; }
+  .topo .volta { color: var(--azul-claro); font-size: .88rem; text-decoration: none; }
+  .topo .volta:hover { text-decoration: underline; }
+  .topo h1 { font-weight: 700; font-size: 2rem; line-height: 1.1; margin: 4px 0 6px; }
+  .topo p { margin: 0; color: var(--azul-claro); max-width: 760px; }
+  .numeros { max-width: 1240px; margin: 18px auto 0; display: flex; gap: 10px; flex-wrap: wrap; }
+  .numero { background: rgba(255,255,255,.08); border: 1px solid rgba(181,223,251,.4); border-radius: 12px; padding: 8px 14px; min-width: 120px; }
+  .numero b { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.6rem; line-height: 1.1; display: block; }
+  .numero span { color: var(--azul-claro); font-size: .85rem; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
+  .controles { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .controles input[type=search] { flex: 1 1 260px; padding: 10px 12px; font: inherit; border: 1px solid var(--borda); border-radius: 10px; background: #fff; }
+  .controles input:focus { outline: 2px solid var(--azul-medio); outline-offset: 1px; }
+  .dica { color: var(--texto-suave); font-size: .9rem; }
+  .filtros { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
+  .filtros fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filtros legend { float: left; margin-right: 6px; font-weight: 700; color: var(--azul); font-size: .9rem; }
+  .filtro { font: inherit; font-size: .88rem; padding: 5px 12px; border-radius: 999px; cursor: pointer; border: 1px solid var(--borda); background: #fff; color: var(--texto); }
+  .filtro[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .filtro:focus-visible, .camada input:focus-visible { outline: 2px solid var(--azul-medio); outline-offset: 2px; }
+  .camada { font-size: .88rem; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .camada input { accent-color: var(--azul); }
+  .grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+  #grafo { position: relative; height: 680px; border-radius: 14px; border: 1px solid var(--borda); background: #fff; overflow: hidden; }
+  #grafo svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #grafo svg:active { cursor: grabbing; }
+  .zoom { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .zoom button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; color: var(--azul); font: 700 1.1rem/1 "Open Sans", sans-serif; cursor: pointer; }
+  .zoom button:hover { background: #f4f9fe; }
+  .legenda { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.94); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borda); font-size: .78rem; line-height: 1.6; }
+  .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 3px solid; }
+  .legenda .l { display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 1px solid var(--azul-medio); }
+  .dica-flutuante { position: absolute; pointer-events: none; background: var(--azul); color: #fff; font-size: .8rem; padding: 4px 8px; border-radius: 6px; white-space: nowrap; opacity: 0; transition: opacity .1s; }
+  .aresta { stroke: var(--azul-medio); stroke-linecap: round; cursor: pointer; }
+  .aresta.apagada { stroke-opacity: .06 !important; }
+  .aresta.destaque { stroke: var(--azul); stroke-opacity: .95 !important; }
+  .no { cursor: pointer; }
+  .no .anel { fill: var(--cinza-claro); stroke: var(--azul-claro); }
+  .no.bolsista .anel { stroke: var(--verde-claro); }
+  .no .iniciais { font: 700 12px "Baloo 2", sans-serif; fill: var(--azul); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .no text.rotulo { font: 600 11px "Open Sans", sans-serif; fill: var(--texto); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+  .no.isolado text.rotulo { fill: var(--texto-suave); font-weight: 400; }
+  .no.apagado { opacity: .15; }
+  .no.selecionado .anel { stroke: var(--azul); }
+  .no.bolsista.selecionado .anel { stroke: var(--verde); }
+  .no:focus { outline: none; }
+  .no:focus-visible .anel { stroke: var(--azul-medio); }
+  .painel { background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; padding: 16px; height: 680px; overflow-y: auto; }
+  .painel h2 { font-weight: 700; font-size: 1.35rem; color: var(--azul); margin: 0 0 2px; line-height: 1.2; }
+  .painel .sub { color: var(--texto-suave); margin: 0 0 14px; font-size: .92rem; }
+  .painel h3 { font-weight: 600; font-size: 1.05rem; color: var(--azul); margin: 16px 0 8px; }
+  .ranking { list-style: none; padding: 0; margin: 0; }
+  .ranking li { margin: 0 0 6px; }
+  .ranking button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; font: inherit; font-size: .92rem; cursor: pointer; text-align: left; }
+  .ranking button:hover { border-color: var(--azul-medio); background: #f4f9fe; }
+  .ranking .n { font-family: "Baloo 2", sans-serif; font-weight: 700; color: var(--azul); font-size: 1.1rem; min-width: 26px; text-align: right; }
+  .ranking .mini { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; background: var(--cinza-claro); }
+  .ranking .par { flex: 1; min-width: 0; }
+  .pessoa { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--borda); border-left: 4px solid var(--azul-medio); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .pessoa.bolsista { border-left-color: var(--verde-medio); }
+  .pessoa > div { min-width: 0; }
+  .pessoa .foto { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; background: var(--cinza-claro); border: 2px solid var(--azul-claro); }
+  .pessoa.bolsista .foto { border-color: var(--verde-claro); }
+  .pessoa .nome { font-weight: 700; }
+  .pessoa .onde { color: var(--texto-suave); font-size: .9rem; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .tag { font-size: .76rem; padding: 1px 9px; border-radius: 999px; background: var(--cinza-claro); color: var(--texto-suave); }
+  .tag.tipo { background: var(--azul-claro); color: var(--azul); font-weight: 600; }
+  .tag.tipo.bolsista { background: var(--verde-claro); color: var(--verde); }
+  .links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: .8rem; padding: 2px 9px; border-radius: 999px; text-decoration: none; background: #fff; color: var(--azul); border: 1px solid var(--azul-claro); }
+  .chip:hover { background: #f4f9fe; }
+  .nota { font-size: .84rem; color: var(--texto-suave); margin: 6px 0 0; }
+  .artigos { list-style: none; padding: 0; margin: 0; }
+  .artigos li { padding: 8px 0; border-bottom: 1px solid var(--cinza-claro); font-size: .9rem; }
+  .artigos li:last-child { border-bottom: 0; }
+  .artigos .t { font-weight: 600; }
+  .artigos .r { color: var(--texto-suave); font-size: .84rem; }
+  .artigos .outros { color: var(--azul); font-size: .82rem; }
+  .voltar { background: none; border: 0; color: var(--azul); font: inherit; cursor: pointer; padding: 0; margin-bottom: 10px; }
+  section.bloco { margin-top: 32px; }
+  section.bloco h2 { font-weight: 700; color: var(--azul); font-size: 1.5rem; margin: 0 0 10px; }
+  .notas { font-size: .92rem; color: var(--texto-suave); max-width: 860px; }
+  .notas li { margin-bottom: 6px; }
+  footer { background: var(--azul); color: var(--azul-claro); text-align: center; padding: 18px 16px; font-size: .85rem; }
+  footer a { color: #fff; }
+  .erro { padding: 24px; color: var(--texto-suave); }
+  @media (max-width: 860px) {
+    .grade { grid-template-columns: 1fr; }
+    #grafo { height: 480px; }
+    .painel { height: auto; max-height: 560px; }
+    .topo h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <a class="volta" href="./">← Observatório Ciência Pioneira (mapa)</a>
+    <h1>Rede de coautoria</h1>
+    <p>Quem publicou com quem entre os pesquisadores e bolsistas apoiados pelo Ciência Pioneira. A espessura da ligação é o número de artigos em periódico que aparecem no Lattes das duas pessoas.</p>
+  </div>
+  <div class="numeros" id="numeros"></div>
+</header>
+
+<main>
+  <div class="controles">
+    <input id="busca" type="search" placeholder="Buscar pessoa" aria-label="Buscar pessoa">
+    <span class="dica">Clique numa foto para ver as parcerias da pessoa, ou numa ligação para ver os artigos. Arraste para mover, role para aproximar.</span>
+  </div>
+  <div class="filtros">
+    <fieldset id="filtros">
+      <legend>Destacar</legend>
+      <button class="filtro" data-f="todos" aria-pressed="true">Todos</button>
+      <button class="filtro" data-f="Biologia Celular e Molecular" aria-pressed="false">Biologia Celular e Molecular</button>
+      <button class="filtro" data-f="Física e Matemática da Biologia" aria-pressed="false">Física e Matemática da Biologia</button>
+      <button class="filtro" data-f="Neurociência e Cognição" aria-pressed="false">Neurociência e Cognição</button>
+      <button class="filtro" data-f="bolsistas" aria-pressed="false">Só bolsistas</button>
+    </fieldset>
+    <fieldset>
+      <legend>Mostrar</legend>
+      <label class="camada"><input type="checkbox" id="isolados" checked> Quem não tem coautoria no grupo</label>
+      <label class="camada">Ligações com pelo menos <select id="minimo" aria-label="Número mínimo de artigos por ligação"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select> artigo(s)</label>
+    </fieldset>
+  </div>
+  <div class="grade">
+    <div id="grafo" role="region" aria-label="Grafo de coautoria">
+      <div class="zoom"><button id="mais" aria-label="Aproximar">+</button><button id="menos" aria-label="Afastar">−</button><button id="ajustar" aria-label="Enquadrar tudo">⤢</button></div>
+      <div class="legenda" aria-hidden="true">
+        <div><i style="border-color:var(--azul-claro)"></i>Pesquisador(a)</div>
+        <div><i style="border-color:var(--verde-claro)"></i>Bolsista</div>
+        <div><span class="l" style="border-top-width:1px"></span>1 artigo <span class="l" style="border-top-width:7px;margin-left:8px"></span>20 artigos</div>
+      </div>
+      <div class="dica-flutuante" id="dica"></div>
+    </div>
+    <aside class="painel" id="painel" aria-live="polite"></aside>
+  </div>
+
+  <section class="bloco">
+    <h2>Como a rede foi calculada</h2>
+    <ul class="notas" id="metodo"></ul>
+  </section>
+</main>
+
+<footer>
+  Iniciativa independente do <b>NeuroLab</b> (Instituto de Física, UFAL), com dados públicos de
+  <a href="https://cienciapioneira.org">cienciapioneira.org</a> e da Plataforma Lattes. Não é uma página oficial do Ciência Pioneira nem do IDOR.
+  · versão de <span id="versao"></span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="coautoria-dados.js"></script>
+<script>
+(function () {
+  const D = window.COAUTORIA;
+  const grafoEl = document.getElementById("grafo");
+  if (!D || !window.d3) { grafoEl.innerHTML = '<p class="erro">Não foi possível carregar o grafo. Ele precisa de internet para a biblioteca D3 e do arquivo coautoria-dados.js na mesma pasta.</p>'; return; }
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const nos = D.nos.map(n => ({...n}));
+  const arestas = D.arestas.map(e => ({...e, source: e.a, target: e.b}));
+  const grau = new Map(nos.map(n => [n.i, 0]));
+  const peso = new Map(nos.map(n => [n.i, 0]));
+  arestas.forEach(e => { grau.set(e.a, grau.get(e.a) + 1); grau.set(e.b, grau.get(e.b) + 1); peso.set(e.a, peso.get(e.a) + e.n); peso.set(e.b, peso.get(e.b) + e.n); });
+  const distintos = new Map(nos.map(n => [n.i, new Set()]));
+  arestas.forEach(e => e.artigos.forEach(k => { distintos.get(e.a).add(k); distintos.get(e.b).add(k); }));
+  nos.forEach(n => { n.emComum = distintos.get(n.i).size; });
+  nos.forEach(n => { n.grau = grau.get(n.i); n.peso = peso.get(n.i); n.r = n.grau ? 20 + Math.min(10, Math.sqrt(n.peso) * 1.6) : 16; });
+  const vizinhos = new Map(nos.map(n => [n.i, new Set()]));
+  arestas.forEach(e => { vizinhos.get(e.a).add(e.b); vizinhos.get(e.b).add(e.a); });
+  const iniciais = nome => nome.split(/\s+/).filter(w => /^[A-ZÀ-Ý]/.test(w)).slice(0, 2).map(w => w[0]).join("");
+  const primeiro = nome => nome.split(" ")[0] + (nome.split(" ").length > 1 ? " " + nome.split(" ").slice(-1)[0] : "");
+
+  // Números do topo
+  const conectados = nos.filter(n => n.grau > 0).length;
+  document.getElementById("numeros").innerHTML = [
+    [nos.length, "pessoas apoiadas"],
+    [conectados, "com coautoria no grupo"],
+    [arestas.length, "parcerias"],
+    [D.artigos.length, "artigos em comum"],
+  ].map(([n, t]) => `<div class="numero"><b>${n}</b><span>${t}</span></div>`).join("");
+  document.getElementById("versao").textContent = D.gerado_em.split("-").reverse().join("/");
+
+  // SVG
+  const W = Math.max(320, grafoEl.clientWidth), H = Math.max(320, grafoEl.clientHeight);
+  const svg = d3.select(grafoEl).insert("svg", ":first-child").attr("viewBox", [0, 0, W, H]).attr("aria-hidden", "false");
+  const defs = svg.append("defs");
+  nos.forEach(n => defs.append("clipPath").attr("id", "c" + n.i).append("circle").attr("r", n.r - 3));
+  const g = svg.append("g");
+  const camArestas = g.append("g");
+  const camNos = g.append("g");
+  const largura = n => 1 + Math.sqrt(n) * 1.4;
+
+  const linhas = camArestas.selectAll("line").data(arestas).join("line")
+    .attr("class", "aresta").attr("stroke-width", d => largura(d.n)).attr("stroke-opacity", d => 0.35 + Math.min(0.45, d.n / 30));
+
+  const no = camNos.selectAll("g").data(nos).join("g")
+    .attr("class", d => "no" + (d.bolsista ? " bolsista" : "") + (d.grau ? "" : " isolado"))
+    .attr("tabindex", 0).attr("role", "button").attr("aria-label", d => `${d.nome}, ${d.grau} parceria(s) no grupo`);
+  no.append("circle").attr("class", "anel").attr("r", d => d.r).attr("stroke-width", d => d.grau ? 4 : 3);
+  no.append("text").attr("class", "iniciais").text(d => iniciais(d.nome));
+  no.filter(d => d.foto).append("image")
+    .attr("href", d => d.foto).attr("x", d => -(d.r - 3)).attr("y", d => -(d.r - 3))
+    .attr("width", d => 2 * (d.r - 3)).attr("height", d => 2 * (d.r - 3))
+    .attr("preserveAspectRatio", "xMidYMid slice").attr("clip-path", d => `url(#c${d.i})`)
+    .on("error", function () { this.remove(); });
+  no.append("text").attr("class", "rotulo").attr("y", d => d.r + 12).text(d => primeiro(d.nome));
+
+  // Simulação: quem tem coautoria fica no centro; quem não tem, num anel fixo por fora da rede.
+  const cx = W / 2, cy = H / 2;
+  const sim = d3.forceSimulation(nos.filter(n => n.grau))
+    .force("link", d3.forceLink(arestas).id(d => d.i).distance(d => 90 - Math.min(35, d.n * 2)).strength(0.5))
+    .force("carga", d3.forceManyBody().strength(-280))
+    .force("colisao", d3.forceCollide().radius(d => d.r + 16))
+    .force("x", d3.forceX(cx).strength(0.07))
+    .force("y", d3.forceY(cy).strength(0.07))
+    .stop();
+  for (let i = 0; i < 500; i++) sim.tick();
+  const isolados = nos.filter(n => !n.grau);
+  const raio = d3.max(nos.filter(n => n.grau), n => Math.hypot(n.x - cx, n.y - cy)) + 70;
+  isolados.forEach((n, k) => {
+    const ang = -Math.PI / 2 + 2 * Math.PI * k / isolados.length;
+    n.fx = n.x = cx + raio * Math.cos(ang); n.fy = n.y = cy + raio * Math.sin(ang);
+  });
+  sim.nodes(nos);
+  const posicionar = () => {
+    linhas.attr("x1", d => d.source.x).attr("y1", d => d.source.y).attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+    no.attr("transform", d => `translate(${d.x},${d.y})`);
+  };
+  posicionar();
+  sim.on("tick", posicionar);
+
+  const zoom = d3.zoom().scaleExtent([0.3, 5]).on("zoom", ev => g.attr("transform", ev.transform));
+  svg.call(zoom).on("dblclick.zoom", null);
+  function enquadrar(anim = true) {
+    const vis = nos.filter(n => mostrarIsolados || n.grau);
+    const [x0, x1] = d3.extent(vis, n => n.x), [y0, y1] = d3.extent(vis, n => n.y);
+    const pad = 50, k = Math.min(4, 0.95 / Math.max((x1 - x0 + 2 * pad) / W, (y1 - y0 + 2 * pad) / H));
+    const t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    (anim ? svg.transition().duration(500) : svg).call(zoom.transform, t);
+  }
+  document.getElementById("mais").onclick = () => svg.transition().call(zoom.scaleBy, 1.4);
+  document.getElementById("menos").onclick = () => svg.transition().call(zoom.scaleBy, 1 / 1.4);
+  document.getElementById("ajustar").onclick = () => enquadrar();
+
+  no.call(d3.drag()
+    .on("start", (ev, d) => { if (!ev.active) sim.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; })
+    .on("drag", (ev, d) => { d.fx = ev.x; d.fy = ev.y; })
+    .on("end", (ev, d) => { if (!ev.active) sim.alphaTarget(0); if (d.grau) { d.fx = null; d.fy = null; } }));
+
+  // Dica ao passar o mouse
+  const dica = document.getElementById("dica");
+  function mostrarDica(ev, texto) {
+    const r = grafoEl.getBoundingClientRect();
+    dica.textContent = texto; dica.style.opacity = 1;
+    dica.style.left = Math.min(r.width - dica.offsetWidth - 8, ev.clientX - r.left + 12) + "px";
+    dica.style.top = (ev.clientY - r.top + 12) + "px";
+  }
+  const esconderDica = () => { dica.style.opacity = 0; };
+  linhas.on("mousemove", (ev, d) => mostrarDica(ev, `${nos[d.a].nome} — ${nos[d.b].nome}: ${d.n} artigo${d.n > 1 ? "s" : ""}`)).on("mouseleave", esconderDica)
+        .on("click", (ev, d) => { ev.stopPropagation(); selecionarAresta(d); });
+  no.on("mousemove", (ev, d) => mostrarDica(ev, d.grau ? `${d.nome}: ${d.grau} parceria${d.grau > 1 ? "s" : ""}, em ${d.emComum} artigo${d.emComum > 1 ? "s" : ""}` : `${d.nome}: sem coautoria no grupo`)).on("mouseleave", esconderDica)
+    .on("click", (ev, d) => { ev.stopPropagation(); selecionarNo(d); })
+    .on("keydown", (ev, d) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); selecionarNo(d); } });
+  svg.on("click", () => inicio());
+
+  // Filtros
+  let filtro = "todos", mostrarIsolados = true, minimo = 1, busca = "", selecionado = null;
+  const passaFiltro = n => filtro === "todos" ? true : filtro === "bolsistas" ? n.bolsista : n.areas.includes(filtro);
+  function aplicar() {
+    const termo = busca.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    const casa = n => !termo || n.nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(termo);
+    no.style("display", d => (!mostrarIsolados && !d.grau) ? "none" : null)
+      .classed("apagado", d => !(passaFiltro(d) && casa(d)) || (selecionado != null && selecionado !== d.i && !vizinhos.get(selecionado).has(d.i)))
+      .classed("selecionado", d => d.i === selecionado);
+    linhas.style("display", d => d.n < minimo ? "none" : null)
+      .classed("apagada", d => !(passaFiltro(nos[d.a]) && passaFiltro(nos[d.b])) || (selecionado != null && d.a !== selecionado && d.b !== selecionado))
+      .classed("destaque", d => selecionado != null && (d.a === selecionado || d.b === selecionado));
+  }
+  document.querySelectorAll("#filtros .filtro").forEach(b => b.addEventListener("click", () => {
+    filtro = b.dataset.f;
+    document.querySelectorAll("#filtros .filtro").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    aplicar();
+  }));
+  document.getElementById("isolados").addEventListener("change", e => { mostrarIsolados = e.target.checked; aplicar(); enquadrar(); });
+  document.getElementById("minimo").addEventListener("change", e => { minimo = +e.target.value; aplicar(); });
+  document.getElementById("busca").addEventListener("input", e => {
+    busca = e.target.value.trim(); aplicar();
+    const achados = nos.filter(n => busca && n.nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(busca.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()));
+    if (achados.length === 1) selecionarNo(achados[0], false);
+  });
+
+  // Painel
+  const painel = document.getElementById("painel");
+  const mini = n => n.foto ? `<img class="mini" src="${esc(n.foto)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="mini"></span>`;
+  function listaArtigos(ks, destacar) {
+    return `<ul class="artigos">` + ks.map(k => D.artigos[k]).sort((a, b) => b.anos.localeCompare(a.anos)).map(a => {
+      const outros = a.ids.length > 2 ? a.ids.map(id => nos.find(n => n.lattes.includes(id))).filter(n => n && !destacar.includes(n.i)).map(n => n.nome) : [];
+      return `<li><div class="t">${esc(a.titulo)}</div><div class="r">${esc(a.revista)}, ${esc(a.anos.replace("/", " ou "))}${a.casamento.includes("A") || a.casamento.includes("M") ? " · título com grafia diferente entre os currículos" : ""}</div>${outros.length ? `<div class="outros">Também com ${esc(outros.join(", "))}</div>` : ""}</li>`;
+    }).join("") + `</ul>`;
+  }
+  function inicio() {
+    selecionado = null; aplicar();
+    const top = [...arestas].sort((a, b) => b.n - a.n || nos[a.a].nome.localeCompare(nos[b.a].nome)).slice(0, 20);
+    painel.innerHTML = `<h2>Parcerias mais fortes</h2><p class="sub">Pares com mais artigos em comum. Clique para ver os artigos.</p>
+      <ol class="ranking">${top.map(e => `<li><button data-e="${arestas.indexOf(e)}">${mini(nos[e.a])}${mini(nos[e.b])}<span class="par">${esc(nos[e.a].nome)} e ${esc(nos[e.b].nome)}</span><span class="n">${e.n}</span></button></li>`).join("")}</ol>
+      <h3>Quem tem mais parcerias no grupo</h3>
+      <ol class="ranking">${[...nos].filter(n => n.grau).sort((a, b) => b.grau - a.grau || b.peso - a.peso).slice(0, 10).map(n => `<li><button data-n="${n.i}">${mini(n)}<span class="par">${esc(n.nome)}</span><span class="n">${n.grau}</span></button></li>`).join("")}</ol>`;
+    painel.querySelectorAll("[data-e]").forEach(b => b.onclick = () => selecionarAresta(arestas[+b.dataset.e]));
+    painel.querySelectorAll("[data-n]").forEach(b => b.onclick = () => selecionarNo(nos[+b.dataset.n]));
+  }
+  function cartao(n) {
+    const tipo = n.bolsista ? "Bolsista" : "Pesquisador(a)";
+    const lido = n.situacao === "lido"
+      ? `Lattes lido: ${n.artigos} artigo${n.artigos === 1 ? "" : "s"} em periódico${n.periodo ? `, de ${n.periodo.replace("–", " a ")}` : ""}. Atualizado pela pessoa em ${n.atualizado}.`
+      : n.situacao === "sem_lattes" ? "O perfil no site do Ciência Pioneira não traz link para o Lattes, então os artigos desta pessoa não entraram na conta."
+      : "O Lattes desta pessoa não pôde ser lido (o link do perfil é do endereço antigo, que pede verificação). Os artigos dela não entraram na conta.";
+    return `<div class="pessoa${n.bolsista ? " bolsista" : ""}">${n.foto ? `<img class="foto" src="${esc(n.foto)}" alt="Foto de ${esc(n.nome)}" onerror="this.remove()">` : ""}<div>
+      <div class="nome">${esc(n.nome)}</div>${n.instituicao ? `<div class="onde">${esc(n.instituicao)}</div>` : ""}
+      <div class="tags"><span class="tag tipo${n.bolsista ? " bolsista" : ""}">${tipo}</span>${n.areas.map(a => `<span class="tag">${esc(a)}</span>`).join("")}</div>
+      <div class="links">${n.perfil ? `<a class="chip" href="${esc(n.perfil)}" target="_blank" rel="noopener">Perfil no CP</a>` : ""}${n.lattes ? `<a class="chip" href="${esc(n.lattes)}" target="_blank" rel="noopener">Lattes</a>` : ""}</div>
+      <p class="nota">${lido}</p></div></div>`;
+  }
+  function selecionarNo(n, centrar = true) {
+    selecionado = n.i; aplicar();
+    const minhas = arestas.filter(e => e.a === n.i || e.b === n.i).sort((a, b) => b.n - a.n);
+    painel.innerHTML = `<button class="voltar">← Parcerias mais fortes</button>${cartao(n)}` +
+      (minhas.length ? `<h3>${minhas.length} parceria${minhas.length > 1 ? "s" : ""} no grupo, em ${n.emComum} artigo${n.emComum > 1 ? "s" : ""}</h3>
+        <ol class="ranking">${minhas.map(e => { const o = nos[e.a === n.i ? e.b : e.a]; return `<li><button data-e="${arestas.indexOf(e)}">${mini(o)}<span class="par">${esc(o.nome)}</span><span class="n">${e.n}</span></button></li>`; }).join("")}</ol>`
+      : `<p class="sub" style="margin-top:12px">Nenhum artigo em periódico em comum com outra pessoa apoiada pelo Ciência Pioneira, pelos Lattes lidos.</p>`);
+    painel.querySelector(".voltar").onclick = inicio;
+    painel.querySelectorAll("[data-e]").forEach(b => b.onclick = () => selecionarAresta(arestas[+b.dataset.e]));
+    if (centrar) svg.transition().duration(500).call(zoom.translateTo, n.x, n.y);
+  }
+  function selecionarAresta(e) {
+    selecionado = null; aplicar();
+    linhas.classed("destaque", d => d === e).classed("apagada", d => d !== e);
+    no.classed("apagado", d => d.i !== e.a && d.i !== e.b);
+    painel.innerHTML = `<button class="voltar">← Parcerias mais fortes</button>
+      <h2>${esc(nos[e.a].nome)} e ${esc(nos[e.b].nome)}</h2><p class="sub">${e.n} artigo${e.n > 1 ? "s" : ""} em periódico nos dois Lattes</p>
+      ${listaArtigos(e.artigos, [e.a, e.b])}
+      <p class="nota">Ver cada pessoa: <button class="voltar" data-n="${e.a}">${esc(nos[e.a].nome)}</button> · <button class="voltar" data-n="${e.b}">${esc(nos[e.b].nome)}</button></p>`;
+    painel.querySelector(".voltar").onclick = inicio;
+    painel.querySelectorAll("[data-n]").forEach(b => b.onclick = () => selecionarNo(nos[+b.dataset.n]));
+  }
+
+  // Método, a partir dos próprios dados
+  const lidos = nos.filter(n => n.situacao === "lido");
+  const fora = nos.filter(n => n.situacao !== "lido");
+  const nAprox = D.artigos.filter(a => /[AM]/.test(a.casamento)).length;
+  document.getElementById("metodo").innerHTML = [
+    `Pessoas: as ${nos.length} listadas na página <a href="https://cienciapioneira.org/en/supported-researchers/">Who We Support</a> do Ciência Pioneira em 06/12/2026, as mesmas do mapa. Fotos, áreas e tipo de apoio vêm de lá.`,
+    `Artigos: a seção "Artigos completos publicados em periódicos" do Lattes de cada pessoa, lida na Plataforma Lattes em ${esc(D.lido_em.replace(/-/g, "/").replace(/(\d{4})\/(\d\d)\/(\d\d)/g, "$3/$2/$1"))}. Foram ${lidos.length} currículos lidos e ${lidos.reduce((s, n) => s + n.artigos, 0)} artigos, publicados de ${D.periodo[0]} a ${D.periodo[1]} (o ano mais recente é de artigo já aceito). Resumos, capítulos, livros e trabalhos em congresso não entram.`,
+    `Duas pessoas ficam ligadas quando o mesmo artigo aparece no Lattes das duas. Os artigos foram casados pelo título normalizado: sem acentos, hífens, pontuação e diferença de maiúsculas, com o ano igual ou vizinho. ${nAprox} casos com grafia diferente (por exemplo "γ" e "gamma", ou a sigla por extenso) foram aceitos depois de conferidos um a um. O DOI não foi usado, porque a página do Lattes o mostra cortado em boa parte dos artigos.`,
+    `A rede mostra só coautoria entre pessoas apoiadas. Quem aparece sem ligação pode ter muitos coautores fora do grupo.`,
+    `Ficaram de fora da conta: ${fora.map(n => esc(n.nome)).join(", ")}. O motivo aparece no cartão de cada uma.`,
+    `Um artigo que falte no Lattes de uma das pessoas não gera ligação. A rede depende de cada currículo estar completo e atualizado; a data de atualização aparece no cartão.`,
+  ].map(t => `<li>${t}</li>`).join("");
+
+  inicio();
+  enquadrar(false);
+})();
+</script>
+<!-- Contador de visitas (GoatCounter, sem cookies). Painel: https://cienciapioneira.goatcounter.com -->
+<script data-goatcounter="https://cienciapioneira.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

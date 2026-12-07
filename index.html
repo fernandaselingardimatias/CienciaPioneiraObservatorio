@@ -39,6 +39,12 @@
   .topo { max-width: 1240px; margin: 0 auto; }
   .topo h1 { font-weight: 700; font-size: 2rem; line-height: 1.1; margin: 0 0 6px; }
   .topo p { margin: 0; color: var(--azul-claro); max-width: 720px; }
+  .topo .rede {
+    display: inline-block; margin-top: 12px; padding: 6px 14px; border-radius: 999px;
+    background: var(--azul-claro); color: var(--azul); font-weight: 600; font-size: .92rem; text-decoration: none;
+  }
+  .topo .rede:hover { background: #fff; }
+  .topo .rede:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .numeros { max-width: 1240px; margin: 18px auto 0; display: flex; gap: 10px; flex-wrap: wrap; }
   .numero {
     background: rgba(255,255,255,.08); border: 1px solid rgba(181,223,251,.4);
@@ -144,6 +150,7 @@
   <div class="topo">
     <h1>Observatório Ciência Pioneira</h1>
     <p>Onde estão os pesquisadores e bolsistas apoiados pelo Ciência Pioneira, por estado, instituição e área de pesquisa.</p>
+    <a class="rede" href="coautoria.html">Ver a rede de coautoria entre eles →</a>
   </div>
   <div class="numeros" id="numeros"></div>
 </header>
