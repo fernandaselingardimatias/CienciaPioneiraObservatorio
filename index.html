@@ -101,6 +101,8 @@
   .pessoa .onde { font-weight: 400; color: var(--texto-suave); font-size: .9rem; }
   .pessoa .grupo { font-size: .88rem; color: var(--azul); font-weight: 600; margin-top: 2px; }
   .chip.ig { background: var(--azul-claro); border-color: var(--azul-claro); }
+  .pessoa .projeto { font-size: .84rem; color: var(--texto-suave); margin: 4px 0 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .pessoa .projeto b { color: var(--azul); }
   .chip.aviso { color: var(--texto-suave); border-color: var(--borda); font-size: .72rem; }
   .pessoa .nome { font-weight: 700; }
   .pessoa .nome a { color: var(--texto); text-decoration: none; }
@@ -262,6 +264,9 @@
     return `<div class="pessoa${bols}">${foto}<div>
       <div class="nome"><a href="${esc(p.perfil)}" target="_blank" rel="noopener">${esc(p.nome)}</a>${onde ? ` <span class="onde">· ${esc(onde)}</span>` : ""}</div>
       ${p.grupo ? `<div class="grupo">${esc(p.grupo)}</div>` : ""}
+      ${(p.projetos || []).map(x => `<div class="projeto">Outros projetos: <b>${esc(x.nome)}</b>
+        ${x.instagram ? `<a class="chip ig" href="https://www.instagram.com/${esc(x.instagram.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(x.instagram)}</a>` : ""}
+        ${x.url ? `<a class="chip" href="${esc(x.url)}" target="_blank" rel="noopener">Site</a>` : ""}</div>`).join("")}
       ${extra || ""}
       <div class="tags"><span class="tag tipo${bols}">${esc(p.tipo)}</span>${p.areas.map(a => `<span class="tag">${esc(a)}</span>`).join("")}</div>
       <div class="links">${links.join("")}</div>
@@ -326,6 +331,7 @@
     const q = norm(busca.value.trim());
     if (!q) { painelInicial(); return; }
     const achados = ativos().filter(p => norm([p.nome, p.instituicao, p.instituicao_nome, p.unidade, p.grupo, p.instagram,
+      ...(p.projetos || []).map(x => x.nome + " " + (x.instagram || "")),
       p.cidade, UF_NOME[p.uf], p.tipo, ...p.areas].join(" ")).includes(q));
     painel.innerHTML = `<h2>Busca</h2>${avisoFiltro()}<p class="sub">${plural(achados.length, "resultado", "resultados")} no Brasil</p>
       ${achados.length ? listaAgrupada(achados) : "<p>Nada encontrado no mapa. Veja também as seções abaixo dele.</p>"}`;
