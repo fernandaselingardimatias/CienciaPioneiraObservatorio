@@ -98,6 +98,10 @@
     background: var(--cinza-claro); border: 2px solid var(--azul-claro);
   }
   .pessoa.bolsista .foto { border-color: var(--verde-claro); }
+  .pessoa .onde { font-weight: 400; color: var(--texto-suave); font-size: .9rem; }
+  .pessoa .grupo { font-size: .88rem; color: var(--azul); font-weight: 600; margin-top: 2px; }
+  .chip.ig { background: var(--azul-claro); border-color: var(--azul-claro); }
+  .chip.aviso { color: var(--texto-suave); border-color: var(--borda); font-size: .72rem; }
   .pessoa .nome { font-weight: 700; }
   .pessoa .nome a { color: var(--texto); text-decoration: none; }
   .pessoa .nome a:hover { text-decoration: underline; }
@@ -185,6 +189,7 @@
       <li>Nomes, áreas, tipo de apoio e links vêm da página <a href="https://cienciapioneira.org/en/supported-researchers/">Who We Support</a> do site do Ciência Pioneira, lida em 06/12/2026. A instituição atual foi tirada da bio de cada perfil. Quando a bio não a informa, ela veio do Lattes ou do ORCID, e o cartão da pessoa diz isso.</li>
       <li>Quem a bio liga ao IDOR sem dizer a unidade aparece na sede, no Rio de Janeiro, com a nota "cidade inferida". Quem tem vínculo com mais de uma instituição aparece na que a bio cita como atual.</li>
       <li>As fotos são as dos perfis no site do Ciência Pioneira e são carregadas de lá. Elas não ficam guardadas nesta página.</li>
+      <li>Unidade (instituto, faculdade ou departamento) e grupo de pesquisa aparecem quando a bio do perfil os nomeia. Quando não aparecem, a bio não diz, o que não quer dizer que não existam. Um Instagram marcado "a confirmar" foi achado por busca e ainda não foi confirmado pelo grupo.</li>
       <li>Os pontos ficam no centro da cidade da instituição, não no endereço do campus.</li>
       <li>A malha dos estados vem da API de malhas do IBGE.</li>
     </ul>
@@ -251,8 +256,12 @@
     if (p.orcid) links.push(`<a class="chip" href="${esc(p.orcid)}" target="_blank" rel="noopener">ORCID</a>`);
     if (p.scholar) links.push(`<a class="chip" href="${esc(p.scholar)}" target="_blank" rel="noopener">Scholar</a>`);
     const foto = p.foto ? `<img class="foto" src="${esc(p.foto)}" alt="Foto de ${esc(p.nome)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+    const onde = [p.unidade, p.instituicao_nome].filter(Boolean).join(", ");
+    if (p.instagram) links.push(`<a class="chip ig" href="https://www.instagram.com/${esc(p.instagram.replace(/^@/, ""))}/" target="_blank" rel="noopener">${esc(p.instagram)}</a>` +
+      (p.instagram_confirmado ? "" : ` <span class="chip aviso">a confirmar</span>`));
     return `<div class="pessoa${bols}">${foto}<div>
-      <div class="nome"><a href="${esc(p.perfil)}" target="_blank" rel="noopener">${esc(p.nome)}</a></div>
+      <div class="nome"><a href="${esc(p.perfil)}" target="_blank" rel="noopener">${esc(p.nome)}</a>${onde ? ` <span class="onde">· ${esc(onde)}</span>` : ""}</div>
+      ${p.grupo ? `<div class="grupo">${esc(p.grupo)}</div>` : ""}
       ${extra || ""}
       <div class="tags"><span class="tag tipo${bols}">${esc(p.tipo)}</span>${p.areas.map(a => `<span class="tag">${esc(a)}</span>`).join("")}</div>
       <div class="links">${links.join("")}</div>
@@ -316,7 +325,8 @@
   function buscar() {
     const q = norm(busca.value.trim());
     if (!q) { painelInicial(); return; }
-    const achados = ativos().filter(p => norm([p.nome, p.instituicao, p.cidade, UF_NOME[p.uf], p.tipo, ...p.areas].join(" ")).includes(q));
+    const achados = ativos().filter(p => norm([p.nome, p.instituicao, p.instituicao_nome, p.unidade, p.grupo, p.instagram,
+      p.cidade, UF_NOME[p.uf], p.tipo, ...p.areas].join(" ")).includes(q));
     painel.innerHTML = `<h2>Busca</h2>${avisoFiltro()}<p class="sub">${plural(achados.length, "resultado", "resultados")} no Brasil</p>
       ${achados.length ? listaAgrupada(achados) : "<p>Nada encontrado no mapa. Veja também as seções abaixo dele.</p>"}`;
   }
@@ -324,7 +334,7 @@
 
   document.getElementById("exterior").innerHTML = D.exterior
     .slice().sort((a, b) => a.pais.localeCompare(b.pais) || a.nome.localeCompare(b.nome))
-    .map(p => cartao(p, `<div class="nota" style="font-style:normal">${esc(p.instituicao)} · ${esc(p.pais)}</div>`)).join("");
+    .map(p => cartao(p, `<div class="nota" style="font-style:normal">${esc(p.pais)}</div>`)).join("");
   document.getElementById("levantar").innerHTML = D.a_levantar.map(p => cartao(p)).join("");
 
   // Mapa
