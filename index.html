@@ -175,7 +175,7 @@
     <h2>Como ler o mapa</h2>
     <ul class="notas">
       <li>A cor do estado mostra quantas pessoas apoiadas estão nele. Cada ponto é uma instituição numa cidade, e o tamanho cresce com o número de pessoas.</li>
-      <li>Nomes, áreas, tipo de apoio e links vêm da página <a href="https://cienciapioneira.org/en/supported-researchers/">Who We Support</a> do site do Ciência Pioneira, lida em 06/12/2026. A instituição atual foi tirada da bio de cada perfil.</li>
+      <li>Nomes, áreas, tipo de apoio e links vêm da página <a href="https://cienciapioneira.org/en/supported-researchers/">Who We Support</a> do site do Ciência Pioneira, lida em 06/12/2026. A instituição atual foi tirada da bio de cada perfil. Quando a bio não a informa, ela veio do Lattes ou do ORCID, e o cartão da pessoa diz isso.</li>
       <li>Quem a bio liga ao IDOR sem dizer a unidade aparece na sede, no Rio de Janeiro, com a nota "cidade inferida". Quem tem vínculo com mais de uma instituição aparece na que a bio cita como atual.</li>
       <li>Os pontos ficam no centro da cidade da instituição, não no endereço do campus.</li>
       <li>A malha dos estados vem da API de malhas do IBGE.</li>
@@ -248,6 +248,7 @@
       <div class="tags"><span class="tag tipo${bols}">${esc(p.tipo)}</span>${p.areas.map(a => `<span class="tag">${esc(a)}</span>`).join("")}</div>
       <div class="links">${links.join("")}</div>
       ${p.origem === "inferido" ? `<div class="nota">Cidade inferida: a bio cita o IDOR sem dizer a unidade.</div>` : ""}
+      ${p.origem === "lattes" || p.origem === "orcid" ? `<div class="nota">Instituição tirada do ${p.origem === "lattes" ? "Lattes" : "ORCID"}: o perfil no site não a informa.</div>` : ""}
     </div>`;
   }
 

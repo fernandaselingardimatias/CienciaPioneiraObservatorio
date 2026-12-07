@@ -39,6 +39,23 @@ window.DADOS = {
    "origem": "bio"
   },
   {
+   "nome": "Anderson Faletti",
+   "tipo": "Bolsista",
+   "areas": [
+    "Biologia Celular e Molecular"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/anderson-faletti-2/",
+   "lattes": "https://lattes.cnpq.br/4550222221181063",
+   "orcid": "",
+   "scholar": "",
+   "instituicao": "UFRJ",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17,
+   "origem": "lattes"
+  },
+  {
    "nome": "Angélica da Mata",
    "tipo": "Pesquisador(a)",
    "areas": [
@@ -90,6 +107,23 @@ window.DADOS = {
    "origem": "bio"
   },
   {
+   "nome": "Bruss Lima",
+   "tipo": "Pesquisador(a)",
+   "areas": [
+    "Neurociência e Cognição"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/bruss-lima-3/",
+   "lattes": "https://lattes.cnpq.br/5980898319479714",
+   "orcid": "https://orcid.org/0000-0001-6865-2900",
+   "scholar": "https://scholar.google.com/citations?user=LqVW6EIAAAAJ&#038;hl=en",
+   "instituicao": "UFRJ",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17,
+   "origem": "orcid"
+  },
+  {
    "nome": "Carlos Monken",
    "tipo": "Pesquisador(a)",
    "areas": [
@@ -122,6 +156,23 @@ window.DADOS = {
    "lat": -22.91,
    "lon": -43.17,
    "origem": "bio"
+  },
+  {
+   "nome": "Corynne Adanho",
+   "tipo": "Bolsista",
+   "areas": [
+    "Biologia Celular e Molecular"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/corynne-adanho-3/",
+   "lattes": "https://lattes.cnpq.br/7368721323876416",
+   "orcid": "https://orcid.org/0000-0001-5521-2076",
+   "scholar": "",
+   "instituicao": "Fiocruz Bahia",
+   "cidade": "Salvador",
+   "uf": "BA",
+   "lat": -12.97,
+   "lon": -38.51,
+   "origem": "lattes"
   },
   {
    "nome": "Danielle Bonfim",
@@ -175,6 +226,23 @@ window.DADOS = {
    "lat": -30.03,
    "lon": -51.23,
    "origem": "bio"
+  },
+  {
+   "nome": "Erik Rossi",
+   "tipo": "Bolsista",
+   "areas": [
+    "Biologia Celular e Molecular"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/erik-rossi-2/",
+   "lattes": "https://lattes.cnpq.br/5530686711429807",
+   "orcid": "https://orcid.org/0000-0001-8540-5258",
+   "scholar": "https://scholar.google.com/citations?user=M1_1hCAAAAAJ&#038;hl=pt-BR",
+   "instituicao": "IDOR",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "lat": -23.55,
+   "lon": -46.63,
+   "origem": "lattes"
   },
   {
    "nome": "Estevão Lima",
@@ -315,6 +383,23 @@ window.DADOS = {
    "origem": "bio"
   },
   {
+   "nome": "Filomeno Soares",
+   "tipo": "Pesquisador(a)",
+   "areas": [
+    "Física e Matemática da Biologia"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/filomeno-soares-2/",
+   "lattes": "https://lattes.cnpq.br/3775749903279561",
+   "orcid": "https://orcid.org/0000-0001-6916-3770",
+   "scholar": "https://scholar.google.com.br/citations?user=Ac1Px3MAAAAJ&#038;hl=pt-BR",
+   "instituicao": "UFRJ",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17,
+   "origem": "lattes"
+  },
+  {
    "nome": "Gabriel Aguilar",
    "tipo": "Pesquisador(a)",
    "areas": [
@@ -332,6 +417,23 @@ window.DADOS = {
    "origem": "bio"
   },
   {
+   "nome": "Gabriel Guerrer",
+   "tipo": "Bolsista",
+   "areas": [
+    "Neurociência e Cognição"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/gabriel-guerrer-3/",
+   "lattes": "https://lattes.cnpq.br/5905925437058145",
+   "orcid": "",
+   "scholar": "https://scholar.google.com.br/citations?user=yYLjoIwAAAAJ",
+   "instituicao": "IDOR",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17,
+   "origem": "inferido"
+  },
+  {
    "nome": "Gabriela Lemos",
    "tipo": "Pesquisador(a)",
    "areas": [
@@ -347,6 +449,23 @@ window.DADOS = {
    "lat": -22.91,
    "lon": -43.17,
    "origem": "bio"
+  },
+  {
+   "nome": "Gabriela Mueller",
+   "tipo": "Bolsista",
+   "areas": [
+    "Neurociência e Cognição"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/gabriela-mueller-2/",
+   "lattes": "https://lattes.cnpq.br/0602762030202183",
+   "orcid": "https://orcid.org/0000-0003-0429-2023",
+   "scholar": "https://scholar.google.com/citations?hl=en&#038;user=sTsFl9YAAAAJ",
+   "instituicao": "USP",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "lat": -23.55,
+   "lon": -46.63,
+   "origem": "lattes"
   },
   {
    "nome": "Guilherme Brockington",
@@ -435,6 +554,24 @@ window.DADOS = {
    "lat": -22.91,
    "lon": -43.17,
    "origem": "bio"
+  },
+  {
+   "nome": "Jorge Moll",
+   "tipo": "Pesquisador(a)",
+   "areas": [
+    "Conselho Diretor",
+    "Neurociência e Cognição"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/jorge-moll-neto-3/",
+   "lattes": "https://lattes.cnpq.br/5113998301069032",
+   "orcid": "https://orcid.org/0000-0002-4297-591X",
+   "scholar": "https://scholar.google.com.br/citations?hl=pt-BR&#038;user=Sl4KAXcAAAAJ&#038;view_op=list_works&#038;sortby=pubdate",
+   "instituicao": "IDOR",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17,
+   "origem": "orcid"
   },
   {
    "nome": "Juliana Rizzo",
@@ -610,6 +747,24 @@ window.DADOS = {
    "origem": "inferido"
   },
   {
+   "nome": "Pedro Perdigão",
+   "tipo": "Bolsista",
+   "areas": [
+    "Biologia Celular e Molecular",
+    "Neurociência e Cognição"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/pedro-perdigao-2/",
+   "lattes": "https://lattes.cnpq.br/0749533907316537",
+   "orcid": "https://orcid.org/0000-0002-2105-1451",
+   "scholar": "",
+   "instituicao": "IDOR",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17,
+   "origem": "lattes"
+  },
+  {
    "nome": "Raul Corrêa",
    "tipo": "Bolsista",
    "areas": [
@@ -748,6 +903,23 @@ window.DADOS = {
    "origem": "bio"
   },
   {
+   "nome": "Tiago Abreu",
+   "tipo": "Pesquisador(a)",
+   "areas": [
+    "Física e Matemática da Biologia"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/tiago-abreu-3/",
+   "lattes": "https://lattes.cnpq.br/9872569924345816",
+   "orcid": "https://orcid.org/0009-0000-9942-9103",
+   "scholar": "https://scholar.google.com.br/citations?hl=en&#038;user=LBtDyk8AAAAJ",
+   "instituicao": "IDOR (na UFMG)",
+   "cidade": "Belo Horizonte",
+   "uf": "MG",
+   "lat": -19.92,
+   "lon": -43.94,
+   "origem": "lattes"
+  },
+  {
    "nome": "Tiago Bortolini",
    "tipo": "Pesquisador(a)",
    "areas": [
@@ -844,6 +1016,20 @@ window.DADOS = {
    "pais": "Reino Unido"
   },
   {
+   "nome": "Felipe Ptak",
+   "tipo": "Bolsista",
+   "areas": [
+    "Biologia Celular e Molecular",
+    "Física e Matemática da Biologia"
+   ],
+   "perfil": "https://cienciapioneira.org/pesquisador/felipe-ptak-3/",
+   "lattes": "https://lattes.cnpq.br/7273389264493555",
+   "orcid": "",
+   "scholar": "",
+   "instituicao": "Weizmann Institute of Science",
+   "pais": "Israel"
+  },
+  {
    "nome": "Matheus Araña",
    "tipo": "Bolsista",
    "areas": [
@@ -885,62 +1071,6 @@ window.DADOS = {
  ],
  "a_levantar": [
   {
-   "nome": "Anderson Faletti",
-   "tipo": "Bolsista",
-   "areas": [
-    "Biologia Celular e Molecular"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/anderson-faletti-2/",
-   "lattes": "https://lattes.cnpq.br/4550222221181063",
-   "orcid": "",
-   "scholar": ""
-  },
-  {
-   "nome": "Bruss Lima",
-   "tipo": "Pesquisador(a)",
-   "areas": [
-    "Neurociência e Cognição"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/bruss-lima-3/",
-   "lattes": "https://lattes.cnpq.br/5980898319479714",
-   "orcid": "https://orcid.org/0000-0001-6865-2900",
-   "scholar": "https://scholar.google.com/citations?user=LqVW6EIAAAAJ&#038;hl=en"
-  },
-  {
-   "nome": "Corynne Adanho",
-   "tipo": "Bolsista",
-   "areas": [
-    "Biologia Celular e Molecular"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/corynne-adanho-3/",
-   "lattes": "https://lattes.cnpq.br/7368721323876416",
-   "orcid": "https://orcid.org/0000-0001-5521-2076",
-   "scholar": ""
-  },
-  {
-   "nome": "Erik Rossi",
-   "tipo": "Bolsista",
-   "areas": [
-    "Biologia Celular e Molecular"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/erik-rossi-2/",
-   "lattes": "https://lattes.cnpq.br/5530686711429807",
-   "orcid": "https://orcid.org/0000-0001-8540-5258",
-   "scholar": "https://scholar.google.com/citations?user=M1_1hCAAAAAJ&#038;hl=pt-BR"
-  },
-  {
-   "nome": "Felipe Ptak",
-   "tipo": "Bolsista",
-   "areas": [
-    "Biologia Celular e Molecular",
-    "Física e Matemática da Biologia"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/felipe-ptak-3/",
-   "lattes": "https://lattes.cnpq.br/7273389264493555",
-   "orcid": "",
-   "scholar": ""
-  },
-  {
    "nome": "Fernanda Bueno",
    "tipo": "Bolsista",
    "areas": [
@@ -952,51 +1082,6 @@ window.DADOS = {
    "scholar": "https://scholar.google.com/citations?user=9q9TzmYAAAAJ&#038;hl=pt-BR&#038;oi=ao"
   },
   {
-   "nome": "Filomeno Soares",
-   "tipo": "Pesquisador(a)",
-   "areas": [
-    "Física e Matemática da Biologia"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/filomeno-soares-2/",
-   "lattes": "https://lattes.cnpq.br/3775749903279561",
-   "orcid": "https://orcid.org/0000-0001-6916-3770",
-   "scholar": "https://scholar.google.com.br/citations?user=Ac1Px3MAAAAJ&#038;hl=pt-BR"
-  },
-  {
-   "nome": "Gabriel Guerrer",
-   "tipo": "Bolsista",
-   "areas": [
-    "Neurociência e Cognição"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/gabriel-guerrer-3/",
-   "lattes": "https://lattes.cnpq.br/5905925437058145",
-   "orcid": "",
-   "scholar": "https://scholar.google.com.br/citations?user=yYLjoIwAAAAJ"
-  },
-  {
-   "nome": "Gabriela Mueller",
-   "tipo": "Bolsista",
-   "areas": [
-    "Neurociência e Cognição"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/gabriela-mueller-2/",
-   "lattes": "https://lattes.cnpq.br/0602762030202183",
-   "orcid": "https://orcid.org/0000-0003-0429-2023",
-   "scholar": "https://scholar.google.com/citations?hl=en&#038;user=sTsFl9YAAAAJ"
-  },
-  {
-   "nome": "Jorge Moll",
-   "tipo": "Pesquisador(a)",
-   "areas": [
-    "Conselho Diretor",
-    "Neurociência e Cognição"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/jorge-moll-neto-3/",
-   "lattes": "https://lattes.cnpq.br/5113998301069032",
-   "orcid": "https://orcid.org/0000-0002-4297-591X",
-   "scholar": "https://scholar.google.com.br/citations?hl=pt-BR&#038;user=Sl4KAXcAAAAJ&#038;view_op=list_works&#038;sortby=pubdate"
-  },
-  {
    "nome": "Marcelo Sousa",
    "tipo": "Pesquisador(a)",
    "areas": [
@@ -1006,29 +1091,6 @@ window.DADOS = {
    "lattes": "https://lattes.cnpq.br/1505385128865609",
    "orcid": "https://orcid.org/0000-0002-6865-7506",
    "scholar": "https://scholar.google.com/citations?user=nTpv-2EAAAAJ&#038;hl=pt-BR&#038;oi=sra"
-  },
-  {
-   "nome": "Pedro Perdigão",
-   "tipo": "Bolsista",
-   "areas": [
-    "Biologia Celular e Molecular",
-    "Neurociência e Cognição"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/pedro-perdigao-2/",
-   "lattes": "https://lattes.cnpq.br/0749533907316537",
-   "orcid": "https://orcid.org/0000-0002-2105-1451",
-   "scholar": ""
-  },
-  {
-   "nome": "Tiago Abreu",
-   "tipo": "Pesquisador(a)",
-   "areas": [
-    "Física e Matemática da Biologia"
-   ],
-   "perfil": "https://cienciapioneira.org/pesquisador/tiago-abreu-3/",
-   "lattes": "https://lattes.cnpq.br/9872569924345816",
-   "orcid": "https://orcid.org/0009-0000-9942-9103",
-   "scholar": "https://scholar.google.com.br/citations?hl=en&#038;user=LBtDyk8AAAAJ"
   }
  ]
 };
